@@ -4,7 +4,7 @@
 
 ## A passing build can be out of date
 
-Suppose A merges first. B lands a minute later, but finishes testing first. If every successful build publishes immediately, A can overwrite B. A queue orders jobs as they arrive. It can't establish which commit still belongs on the live site.
+Suppose A merges first. B lands a minute later, but finishes testing first. If every successful build publishes immediately, A can overwrite B. The order jobs finish doesn’t tell us which commit belongs on the live site.
 
 I kept three checks separate.
 
@@ -34,24 +34,24 @@ On 29 December 2026 I matched the commit and run ID in each public build marker 
 
 The live links change with each deployment. These checks show what was running at that moment. The gap between the last check and publication still matters. A newer commit could land in that interval.
 
-## Who maintains the checks?
+## Where this check falls short
 
-I maintain all three products. Each repository has its own copy of the [deployment script](https://github.com/KingEmma7/momo-lens/blob/927b184d18cf045e0cbc46bfc676ab3f1bce6612/scripts/deployment.mjs) and its tests. I compared the three copies again after these releases. Both files matched across all three repositories.
+I maintain all three sites. Each has its own copy of the [release check and tests](https://github.com/KingEmma7/momo-lens/tree/927b184d18cf045e0cbc46bfc676ab3f1bce6612/scripts). I checked that the copies matched after these releases. A change in one repo still needs to reach the other two.
 
-That keeps each product free to ship on its own, but a fix in one copy could be missed in the other two. If the same policy keeps changing across all three, I’d version the common checks and let each product choose when to upgrade. Deployment credentials and rollback procedures would stay with the product.
+I also tried the same check locally against three public build records from another project. I simulated the branch moving between reads. The check skipped the older build as intended, but it would also block a deliberate rollback. A documentation sync had no matching merged pull request, so it couldn’t ship either.
 
-## Which build would your site publish?
+I’d give rollbacks a separate approval step and check how the team publishes automated changes before using this elsewhere.
 
-Here’s a way to test two overlapping builds without publishing anything.
+## Try two overlapping builds
 
-In a checkout of [GRA E‑VAT at this revision](https://github.com/KingEmma7/gra-evat/tree/2079d1182c53d2abf9f19dbb43b585058bf954a3), run these two tests with Node 22. They use simulated GitHub responses and need no credentials or package install.
+From [this GRA E‑VAT revision](https://github.com/KingEmma7/gra-evat/tree/2079d1182c53d2abf9f19dbb43b585058bf954a3), run these tests with Node 22. They simulate GitHub responses and need no credentials or package install.
 
 ```sh
 node --test --test-name-pattern='exact current main|older successful runs' scripts/deployment.test.mjs
 ```
 
-The first test checks that the current build is eligible. The second skips the older build, even if the new commit arrives **between** the two reads of the branch.
+The current build should pass. The older build should be skipped even if the branch moves between the two checks.
 
-Try those cases against your own release check with a stand-in for the upload. Record which build would ship and how many manual steps it would take to confirm the live revision. If you maintain a site, I’d welcome [a small example](https://www.linkedin.com/in/emmanuel-tagbor-dev) using synthetic data. I’m especially interested in cases where a rollback should intentionally publish an older build.
+If you try this on your own release process, [tell me which build would ship](https://www.linkedin.com/in/emmanuel-tagbor-dev) and whether a rollback needs an exception. A made-up example is fine.
 
 [More engineering notes](https://github.com/KingEmma7)

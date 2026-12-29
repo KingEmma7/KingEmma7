@@ -1,25 +1,17 @@
-# Why changing a quiz result took a code review
+# Why a quiz correction needed a code review
 
-At Kinship, I noticed that changing a sentence in a quiz result took the same route as changing how the quiz worked. An editor knew what the result should say. An engineer still had to open a pull request because the text lived in the application.
+At Kinship, I noticed that fixing a sentence in a quiz result took a pull request. The editor knew what to change, but the wording lived in React.
 
-I wanted editors to be able to change what readers saw while keeping the logic that interpreted their answers in code.
+I moved the wording into Contentful and kept the logic for choosing a result in code. The decision was when to fetch the results.
 
-## What changes between readers?
+Two readers could get different results, but the set of possible results was the same. Gatsby could load them all at build time. When someone finished a quiz, the browser could choose the result without waiting for another request.
 
-Two readers can get different results from the same quiz. That made it tempting to fetch the content when someone finished. But the set of possible results was the same for both readers. Only their answers changed.
+The trade-off was how long a correction could wait. Readers would see the old wording until the next build went live. I walked the team through that delay and implemented the change from the Contentful model through to the React interface.
 
-I chose to load the quiz configuration from Contentful when Gatsby built the site. I walked the team through the decision and the delay it introduced, then implemented the change from the content model through the React interface.
+## What changed for editors
 
-| When | What happens |
-| --- | --- |
-| An editor publishes a change | Contentful holds the revised wording. |
-| Gatsby builds the site | The build collects the quiz configuration and its possible results. |
-| A reader finishes the quiz | The application uses the answers to choose a result from the data it already has. |
+In one test, 13 minutes passed between QA flagging a wording issue and a teammate reporting the correction in Contentful. QA verified it later that day. Those messages tell us when the edit was reported, but they don’t establish when it went live or how much time it saved.
 
-The quiz could show a result without waiting for a separate request to Contentful. The trade-off was freshness. If an editor corrected a sentence right after a build, readers would still see the old wording until a new build went live.
+Editors used this workflow in production. They could update the wording themselves. Changes to how the quiz interpreted answers still went through code review.
 
-## What changed for the team
-
-Editors used this workflow in production. They could revise a result in Contentful without asking an engineer to edit the application. Changing how the quiz interpreted answers still went through engineering review.
-
-The question I’d ask before using this design again is how long a correction can wait. For content that has to change immediately, I’d revisit when the application reads it.
+[More engineering notes](https://github.com/KingEmma7)

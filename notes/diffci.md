@@ -1,39 +1,33 @@
-# Both tests passed. We’d skipped the one that failed.
+# Which tests can we skip?
 
-In a Yarn workspace test case, a package update changed a command available only through a nested dependency. DiffCI selected two tests. Both passed. A third test ran that command, and the plan had left it out.
+A Yarn update changed a command supplied by a nested dependency. DiffCI picked two tests. Both passed. The third test ran the command and failed. It had been left out of the plan.
 
-That’s an awkward failure mode for a tool that helps you run fewer tests. The better the selection looks, the less reason you have to question it.
+## Following the command
 
-I’m the [Yarn area maintainer for DiffCI Core](https://diffci.com/contributors). Two changes I worked on show how we approach that problem.
+A [Codex review](https://github.com/DiffCI/core/pull/562#discussion_r5041989614) had flagged the need to trace commands as well as imports. The maintainer [fixed a root workspace case](https://github.com/DiffCI/core/pull/562#issuecomment-8094940112) and asked me to check it.
 
-## When to run everything
+I verified that fix and [reproduced the nested case](https://github.com/DiffCI/core/pull/562#issuecomment-8095551626). After the fix, DiffCI included the failing test and still skipped an unrelated one. The maintainer [checked that the regression tests failed on the old code](https://github.com/DiffCI/core/pull/562#pullrequestreview-6515495642).
 
-A lockfile records which package versions a project installed. It can tell you a dependency changed. It doesn’t always tell you every place that change matters.
+A [Sass review](https://github.com/DiffCI/core/pull/595#pullrequestreview-6545158056) turned up a similar problem. Two Angular projects shared a stylesheet but resolved its imports differently. Compiling the CSS showed which projects changed. Reordering the projects changed which tests the planner picked.
 
-For [Yarn Classic](https://github.com/DiffCI/core/pull/63), the lockfile leaves out relationships that can affect which package a consumer actually loads. So the first implementation kept every direct dependency in scope when the resolved versions changed. We kept the full suite for cases we couldn’t trace.
+## Checking the plan against a full run
 
-[Workspace support](https://github.com/DiffCI/core/pull/562) made the decision more precise. We could compare the workspace requests before and after a change, then follow a changed package back to the code that used it. If a workspace link couldn’t be resolved reliably, the full suite stayed in the plan.
+I built [`diffci check-plan`](https://github.com/DiffCI/core/pull/74) to compare a saved plan with the results of a full run. When a skipped test fails, the previous run matters.
 
-## What changed during review
-
-A [Codex review](https://github.com/DiffCI/core/pull/562#discussion_r5041989614) flagged the need to follow executable consumers. The project maintainer [fixed a separate root workspace case](https://github.com/DiffCI/core/pull/562#issuecomment-8094940112) and asked me to verify it.
-
-I checked the root fix and [reproduced the nested command case](https://github.com/DiffCI/core/pull/562#issuecomment-8095551626). The fix brought the third test back into the selection and still left out an unrelated test. The maintainer then [confirmed the new regression tests failed on the previous code](https://github.com/DiffCI/core/pull/562#pullrequestreview-6515495642).
-
-## How to check the plan itself
-
-Earlier, I’d added [`diffci check-plan`](https://github.com/DiffCI/core/pull/74). It compares a saved test plan with the results from a full run. If you also have results from before the change, you can distinguish three cases.
-
-| A skipped test fails in the full run | What the comparison can say |
+| Before the change | What the comparison tells us |
 | --- | --- |
-| The same test passed before the change | The plan missed a new failure. |
-| The same test was already failing | It’s a pre-existing failure. |
-| The baseline is missing or ambiguous | It’s a possible miss. Investigate before drawing a conclusion. |
+| The test passed | The plan missed a new failure. |
+| It already failed | The failure predates the change. |
+| The result is missing or ambiguous | We need to investigate. |
 
-The [maintainer confirmed](https://github.com/DiffCI/core/pull/74#issuecomment-6873942542) that the project was running this comparison nightly on a real repository.
+The [maintainer reported running it nightly](https://github.com/DiffCI/core/pull/74#issuecomment-6873942542) and later [extended the JUnit reader for Node on Windows](https://github.com/DiffCI/core/commit/fa344f97753fbb2a54e7e796e5955b91260a09e2).
 
-In the workspace PR, I reported that 16 full plans narrowed across 69 Git histories. In 20 execution checks, the outcomes agreed with independent full Node runs. Those are results for the cases I tested. They don’t tell us how much time another team will save, or whether an unseen dependency layout is safe.
+## Why some changes still need every test
 
-Before I narrow another test plan, I want a test that would fail if I went too far.
+After the [Bun](https://github.com/DiffCI/core/releases/tag/v0.3.106) and [workspace updates](https://github.com/DiffCI/core/releases/tag/v0.3.107) shipped, I replayed 18 changes from six public repositories. Both releases recommended the full suite for all 18.
 
-[More engineering notes](https://github.com/KingEmma7)
+All nine Bun snapshots contained unsupported platform values. None reached that check. Other changes, including edits to the root manifest, had already ruled out a smaller run.
+
+In a two-test Yarn example, adding the same peer dependency to both revisions was enough to switch from one test to both. The explanation only mentioned the lockfile. I proposed naming the field that triggered the full run.
+
+[See the commits and reproduce the result](https://github.com/DiffCI/core/issues/596) · [More engineering notes](https://github.com/KingEmma7)
