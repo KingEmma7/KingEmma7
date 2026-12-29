@@ -24,18 +24,34 @@ I could have stopped checking for extra files. That would have hidden other chan
 
 ## What I could verify
 
-On 29 December 2026 before the next round of updates, each site's public build marker matched its repository's latest main commit and the recorded deployment run.
+On 29 December 2026 I matched the commit and run ID in each public build marker with the default branch and its successful deployment job. I also checked a user journey on each live site in Chrome at 360 and 1440 pixels. MoMo Lens showed 72 sample transactions, the GRA E‑VAT playground produced a mock receipt, and I could finish VAT Check GH’s eligibility questions by keyboard.
 
 | Product | Commit | Deploy job | Current marker |
 | --- | --- | --- | --- |
-| MoMo Lens | [927b184](https://github.com/KingEmma7/momo-lens/commit/927b184d18cf045e0cbc46bfc676ab3f1bce6612) | [Passed](https://github.com/KingEmma7/momo-lens/actions/runs/49034660695/job/150827710764) | [Live](https://momo-lens.etagbor.workers.dev/__deployment.json) |
-| GRA E‑VAT | [2079d11](https://github.com/KingEmma7/gra-evat/commit/2079d1182c53d2abf9f19dbb43b585058bf954a3) | [Passed](https://github.com/KingEmma7/gra-evat/actions/runs/40251980912/job/121346287845) | [Live](https://gra-evat.etagbor.workers.dev/__deployment.json) |
-| VAT Check GH | [124eac6](https://github.com/KingEmma7/vat-check-gh/commit/124eac6477768dec27a562a39bd0e04a0f3d90ba) | [Passed](https://github.com/KingEmma7/vat-check-gh/actions/runs/40252461630/job/121348706574) | [Live](https://vat-check-gh.etagbor.workers.dev/__deployment.json) |
+| MoMo Lens | [6aa1191](https://github.com/KingEmma7/momo-lens/commit/6aa1191e61248b51f1afeaa43df7c383686a1c9b) | [Passed](https://github.com/KingEmma7/momo-lens/actions/runs/52439439403/job/162220134041) | [Live](https://momo-lens.etagbor.workers.dev/__deployment.json) |
+| GRA E‑VAT | [7cf19a9](https://github.com/KingEmma7/gra-evat/commit/7cf19a98d92b6815b6a9371a1a1aa7741b55d773) | [Passed](https://github.com/KingEmma7/gra-evat/actions/runs/52437404781/job/162212964691) | [Live](https://gra-evat.etagbor.workers.dev/__deployment.json) |
+| VAT Check GH | [f88c9b8](https://github.com/KingEmma7/vat-check-gh/commit/f88c9b83ec8b2914187c8d1be08d104d68c73a8f) | [Passed](https://github.com/KingEmma7/vat-check-gh/actions/runs/52438474724/job/162218568969) | [Live](https://vat-check-gh.etagbor.workers.dev/__deployment.json) |
 
-The live links will change with the next deployment. This check establishes build identity at one point in time. It doesn't measure uptime, time saved or the number of incidents avoided. A new merge could still arrive after the last check and before publication.
+The live links change with each deployment. These checks show what was running at that moment. The gap between the last check and publication still matters. A newer commit could land in that interval.
 
-## The next trade-off
+## Who maintains the checks?
 
-At the time of the check, the three repositories carried identical copies of the [deployment script](https://github.com/KingEmma7/momo-lens/blob/927b184d18cf045e0cbc46bfc676ab3f1bce6612/scripts/deployment.mjs) and its tests. Each product can ship independently, but a fix can drift between copies. I'd start by checking the three copies for differences. If the policy keeps changing together, I'd version the shared checks and let each product choose when to upgrade. Deployment credentials and rollback procedures would stay with the product.
+I maintain all three products. Each repository has its own copy of the [deployment script](https://github.com/KingEmma7/momo-lens/blob/927b184d18cf045e0cbc46bfc676ab3f1bce6612/scripts/deployment.mjs) and its tests. I compared the three copies again after these releases. Both files matched across all three repositories.
+
+That keeps each product free to ship on its own, but a fix in one copy could be missed in the other two. If the same policy keeps changing across all three, I’d version the common checks and let each product choose when to upgrade. Deployment credentials and rollback procedures would stay with the product.
+
+## Which build would your site publish?
+
+Here’s a way to test two overlapping builds without publishing anything.
+
+In a checkout of [GRA E‑VAT at this revision](https://github.com/KingEmma7/gra-evat/tree/2079d1182c53d2abf9f19dbb43b585058bf954a3), run these two tests with Node 22. They use simulated GitHub responses and need no credentials or package install.
+
+```sh
+node --test --test-name-pattern='exact current main|older successful runs' scripts/deployment.test.mjs
+```
+
+The first test checks that the current build is eligible. The second skips the older build, even if the new commit arrives **between** the two reads of the branch.
+
+Try those cases against your own release check with a stand-in for the upload. Record which build would ship and how many manual steps it would take to confirm the live revision. If you maintain a site, I’d welcome [a small example](https://www.linkedin.com/in/emmanuel-tagbor-dev) using synthetic data. I’m especially interested in cases where a rollback should intentionally publish an older build.
 
 [More engineering notes](https://github.com/KingEmma7)
