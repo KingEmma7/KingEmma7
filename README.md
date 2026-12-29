@@ -14,6 +14,10 @@ A Yarn update changed a command that only a nested dependency provided. I [repro
 
 What happens when an older build finishes last? I replaced manual uploads across [MoMo Lens](https://github.com/KingEmma7/momo-lens/pull/4), [GRA E‑VAT](https://github.com/KingEmma7/gra-evat/pull/6) and [VAT Check GH](https://github.com/KingEmma7/vat-check-gh/pull/6) with a release process that checks the commit, the files and the live site.
 
+### [Why changing a quiz result took a code review](https://github.com/KingEmma7/KingEmma7/blob/main/notes/kinship.md)
+
+At Kinship, I moved quiz results into Contentful so editors could update the wording themselves. The decision I had to make was how long a correction could wait. Editors used the new workflow in production.
+
 ## Interfaces and accessibility
 
 I [fixed a Mantine popover](https://github.com/mantinedev/mantine/pull/9617) that needed to recalculate its position when its trigger scrolled into view. I also [reviewed keyboard navigation](https://github.com/mantinedev/mantine/pull/9616#pullrequestreview-6309389376) in the menu component.
