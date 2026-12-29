@@ -1,49 +1,23 @@
-<p align="center">
-  <img
-    src="./assets/profile-hero.svg"
-    width="100%"
-    alt="Emmanuel Tagbor — Senior Software Engineer building reliable product systems"
-  />
-</p>
+# Emmanuel Tagbor
 
-<p align="center">
-  <a href="https://www.kemmatechnologies.com"><img src="https://img.shields.io/badge/Website-kemmatechnologies.com-0f766e?style=flat-square" alt="Kemma Technologies website" /></a>
-  <a href="https://www.linkedin.com/in/emmanuel-tagbor-dev"><img src="https://img.shields.io/badge/LinkedIn-emmanuel--tagbor--dev-0A66C2?style=flat-square&logo=linkedin&logoColor=white" alt="Emmanuel Tagbor on LinkedIn" /></a>
-  <a href="mailto:etagbor@gmail.com"><img src="https://img.shields.io/badge/Email-etagbor%40gmail.com-374151?style=flat-square&logo=gmail&logoColor=white" alt="Email Emmanuel Tagbor" /></a>
-</p>
+I build frontend platforms and developer tools in Accra, Ghana. I’m the [Yarn area maintainer for DiffCI Core](https://diffci.com/contributors), where I work on deciding which tests to run when a dependency changes.
 
-I build dependable software across product interfaces, backend services,
-integrations and delivery systems. I’m most useful when an ambiguous problem
-needs to become clear architecture, measurable learning and production-ready
-software.
+Previously, I worked remotely with Kinship’s San Francisco team on web products including The Wildest and Adopt a Pet.
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>01 · Product systems</h3>
-      <p>Architecture, interfaces, content platforms and design systems that stay coherent as products evolve.</p>
-      <sub>TypeScript · React · Next.js · Gatsby · Storybook · Contentful · Cloudinary</sub>
-    </td>
-    <td width="50%" valign="top">
-      <h3>02 · Services & integrations</h3>
-      <p>APIs, payments, data workflows and custom platform tooling across product boundaries.</p>
-      <sub>Node.js · Express · GraphQL · REST · PostgreSQL · Supabase · Stripe · Paystack</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>03 · Experimentation & insight</h3>
-      <p>Experiments, analytics and feedback loops that turn user behaviour into better product decisions.</p>
-      <sub>Optimizely · GA4 · GTM · Medallia · Typeform</sub>
-    </td>
-    <td width="50%" valign="top">
-      <h3>04 · Reliability & delivery</h3>
-      <p>Accessibility, performance, security, observability and release practices built into delivery.</p>
-      <sub>Crownpeak · Datadog · GitHub Actions · Vercel · Rust</sub>
-    </td>
-  </tr>
-</table>
+## Engineering notes
 
-<p align="center">
-  <sub>Based in Accra, Ghana · Working across teams, disciplines and time zones</sub>
-</p>
+### [Both tests passed. We’d skipped the one that failed.](https://github.com/KingEmma7/KingEmma7/blob/main/notes/diffci.md)
+
+A Yarn update changed a command that only a nested dependency provided. I [reproduced the missed failure](https://github.com/DiffCI/core/pull/562#issuecomment-8095551626) and added regression coverage. I also built [`diffci check-plan`](https://github.com/DiffCI/core/pull/74), which the project [uses nightly](https://github.com/DiffCI/core/pull/74#issuecomment-6873942542) to compare test selections against a full run.
+
+### [How I check that the build I tested is the one people get](https://github.com/KingEmma7/KingEmma7/blob/main/notes/verified-releases.md)
+
+What happens when an older build finishes last? I replaced manual uploads across [MoMo Lens](https://github.com/KingEmma7/momo-lens/pull/4), [GRA E‑VAT](https://github.com/KingEmma7/gra-evat/pull/6) and [VAT Check GH](https://github.com/KingEmma7/vat-check-gh/pull/6) with a release process that checks the commit, the files and the live site.
+
+## Interfaces and accessibility
+
+I [fixed a Mantine popover](https://github.com/mantinedev/mantine/pull/9617) that needed to recalculate its position when its trigger scrolled into view. I also [reviewed keyboard navigation](https://github.com/mantinedev/mantine/pull/9616#pullrequestreview-6309389376) in the menu component.
+
+[Try MoMo Lens](https://momo-lens.etagbor.workers.dev/) to explore 72 synthetic mobile money transactions. Choose **Try sample data**. [How statement data stays in the browser](https://github.com/KingEmma7/momo-lens/blob/main/docs/PRIVACY.md)
+
+[LinkedIn](https://www.linkedin.com/in/emmanuel-tagbor-dev) · [Kemma Technologies](https://www.kemmatechnologies.com)
